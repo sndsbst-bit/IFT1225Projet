@@ -14,7 +14,7 @@ note right: <b>Échange</b> : requête JSON / HTTPS
 
 |Contrôleurs REST|
 :Valider la session (forme A26) ;
-:CatalogueService.rechercher(filtre);
+:CatalogueService.rechercher(filtre, profil);
 
 |Catalogue de l'offre|
 :Demander le cours IFT2255 et ses sections A26;

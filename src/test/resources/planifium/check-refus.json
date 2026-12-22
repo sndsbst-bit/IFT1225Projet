@@ -1,0 +1,36 @@
+{
+  "semester": "H27",
+  "credits": 3.0,
+  "courses": [
+    {
+      "id": "IFT3395",
+      "name": "Fondements de l'apprentissage machine",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "no",
+        "missing_courses": [
+          "IFT2125",
+          "MAT1600",
+          "MAT1720"
+        ],
+        "unmet": [],
+        "to_verify": [],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    }
+  ],
+  "selected": [
+    "H27IFT3395A"
+  ],
+  "conflicts": [],
+  "warnings": [],
+  "unselected": [],
+  "missing_choices": [],
+  "unscheduled": [],
+  "issues": []
+}

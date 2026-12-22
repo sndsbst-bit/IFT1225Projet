@@ -4,8 +4,8 @@ skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam linetype polyline
-skinparam nodesep 40
-skinparam ranksep 50
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #2F4F6F
@@ -15,211 +15,308 @@ skinparam class {
   BackgroundColor<<adaptateur>> #F3E1F2
 }
 hide empty members
-title B2 — Diagramme de classes : vue principale (15 classes)
+title B2 — Diagramme de classes : vue principale (phase 3)
 
 package "Service de profil" {
   class ProfilEtudiant <<persistant BD>> {
-    - id : UUID
+    - id : String
     - matricule : String
     - programmeId : String
-    - parcours : String [0..1]
-    - coursReussis : Set<String>
-    - creditsAcquis : double
-    - moyenne : Double [0..1]
+    - parcours : String
+    - coursReussis : Set<CoursReussi>
     - provenance : Provenance
-    - importeLe : LocalDateTime [0..1]
+    - importeLe : LocalDateTime
     --
+    + remplacerParImport(programme : String, cours : Collection<CoursReussi>, quand : LocalDateTime) : void
+    + remplacerParSaisie(cours : Collection<CoursReussi>) : void
     + estVerifie() : boolean
     + aReussi(sigle : String) : boolean
+    + siglesReussis() : Set<String>
+    + getCreditsAcquis() : double
   }
 }
 package "Catalogue de l'offre" {
-  class Programme <<copie datée BD>> {
+  class Programme {
     - id : String
     - nom : String
+    - segments : List<Segment>
+    - parcours : List<Parcours>
     - recupereLe : LocalDateTime
     --
-    + blocsContenant(sigle : String) : List<Bloc>
-    + compteDansProgramme(sigle : String) : boolean
+    + blocs(titreParcours : String) : List<Bloc>
+    + blocsContenant(sigle : String, titreParcours : String) : List<Bloc>
+    + compteDansProgramme(sigle : String, titreParcours : String) : boolean
+    + pourraitCompterAuChoix(sigle : String, titreParcours : String) : boolean
   }
-  class Bloc <<copie datée BD>> {
+  class Bloc {
     - id : String
+    - nom : String
     - type : TypeBloc
-    - creditsMin : int
-    - creditsMax : int
+    - creditsMin : double
+    - creditsMax : double
     - sigles : List<String>
     --
     + accepte(sigle : String) : boolean
-    + creditsComptes(reussis : List<Cours>) : double
-    + estSatisfait(reussis : List<Cours>) : boolean
+    + pourraitAccepter(sigle : String) : boolean
   }
-  class Cours <<copie datée BD>> {
+  class Cours {
     - sigle : String
     - titre : String
     - credits : double
+    - description : String
     - saisonsHabituelles : Set<Saison>
+    - exigence : Exigence
     - statutAnalyse : StatutAnalyse
+    - sections : List<Section>
     - recupereLe : LocalDateTime
+    - copieDeSecours : boolean
     --
+    + {static} nonVerifiable(sigle : String) : Cours
+    + estConnu() : boolean
     + sectionsPour(session : String) : List<Section>
     + estHabituellementOffertA(saison : Saison) : boolean
   }
-  class Section <<copie datée BD>> {
+  class Section {
     - id : String
+    - nom : String
     - session : String
-    - capacite : Integer [0..1]
-    - inscrits : Integer [0..1]
+    - capacite : Integer
+    - inscrits : Integer
     - synthetique : boolean
     - misAJourLe : LocalDate
+    - rencontres : List<Rencontre>
     --
-    + placesRestantes() : Integer [0..1]
+    + placesRestantes() : Integer
+    + estComplete() : boolean
     + chevauche(autre : Section) : boolean
-  }
-  abstract class Exigence <<copie datée BD>> {
-    + {abstract} siglesMentionnes() : Set<String>
-    + {abstract} textesAVerifier() : List<String>
   }
   class OffreEncadree <<persistant BD>> {
     - id : UUID
     - type : TypeOffre
     - titre : String
     - domaine : String
+    - session : String
     - credits : double
     - capacite : int
+    - placesPrises : int
     - creditsMinimum : int
     - delaiReponseJours : int
     - etat : EtatOffre
-    - responsableId : UUID
+    - responsableId : String
+    - responsableNom : String
+    - organisationExterne : boolean
+    - derogations : Set<String>
     --
     + placesRestantes() : int
     + estAdmissible(profil : ProfilEtudiant) : boolean
-    + peutEtreModifieePar(personneId : UUID) : boolean
+    + peutEtreModifieePar(personneId : String) : boolean
+    + aDerogation(etudiantId : String) : boolean
+    + accorderDerogation(etudiantId : String) : void
+    + prendrePlace(etudiantId : String) : void
+    + changerEtat(suivant : EtatOffre) : void
+    + modifier(nouveauTitre : String, nouveauDomaine : String, nouveauxCredits : double, nouvelleCapacite : int) : void
+    + marquerOrganisationExterne() : void
   }
 }
 package "Service de planification" {
   class PlanDeSession <<persistant BD>> {
     - id : UUID
+    - etudiantId : String
     - session : String
     - statut : StatutPlan
     - consequenceTempsPartielAcceptee : boolean
+    - elements : List<ElementPlan>
     --
+    + candidatAvec(element : ElementPlan) : PlanDeSession
+    + candidatSans(elementId : UUID) : PlanDeSession
     + ajouter(element : ElementPlan) : void
     + retirer(elementId : UUID) : void
+    + confirmer(consequenceAcceptee : boolean) : void
     + totalCredits() : double
     + sectionsChoisies() : List<String>
+    + siglesPrevus() : List<String>
+    + contientCours(sigle : String) : boolean
+    + element(elementId : UUID) : Optional<ElementPlan>
   }
   class ElementPlan <<persistant BD>> {
     - id : UUID
     - etat : EtatElement
+    - sigle : String
+    - sectionId : String
+    - offreId : UUID
+    - titre : String
     - credits : double
     - ajouteLe : LocalDateTime
+    - mention : String
     --
+    + {static} pourCours(cours : Cours, sectionId : String, quand : LocalDateTime) : ElementPlan
+    + {static} pourIntention(cours : Cours, quand : LocalDateTime) : ElementPlan
+    + {static} pourOffre(offre : OffreEncadree, quand : LocalDateTime) : ElementPlan
+    + estCours() : boolean
     + estCredite() : boolean
+    + noter(nouvelleMention : String) : void
   }
   class PlanificationService <<service>> {
-    + ajouterCours(planId : UUID, sigle : String, sectionId : String) : List<Verdict>
-    + ajouterOffre(planId : UUID, offreId : UUID) : List<Verdict>
-    + retirerElement(planId : UUID, elementId : UUID) : List<Verdict>
-    + confirmerPlan(planId : UUID, consequenceAcceptee : boolean) : List<Verdict>
-    + projeterIntention(etudiantId : UUID, session : String, sigle : String) : List<Verdict>
-    + calculerProgression(etudiantId : UUID) : Map<String, Double>
+    - plans : PlanRepository
+    - profils : ProfilService
+    - catalogue : CatalogueService
+    - moteur : MoteurRegles
+    - horloge : Clock
+    --
+    + planPour(appelant : Appelant, session : String) : PlanDeSession
+    + ajouterCours(appelant : Appelant, planId : UUID, sigle : String, sectionId : String) : ResultatPlanification
+    + ajouterActivite(appelant : Appelant, planId : UUID, offreId : UUID) : PlanDeSession
+    + retirerElement(appelant : Appelant, planId : UUID, elementId : UUID, consequenceAcceptee : boolean) : ResultatPlanification
+    + confirmerPlan(appelant : Appelant, planId : UUID, consequenceAcceptee : boolean) : ResultatPlanification
+    + projeterIntention(appelant : Appelant, session : String, sigle : String) : ResultatPlanification
+    + calculerProgression(appelant : Appelant, session : String) : List<ProgressionBloc>
   }
 }
 package "Service des demandes" {
+  class DemandeService <<service>> {
+    - demandes : DemandeRepository
+    - ententes : EntenteRepository
+    - offres : OffreRepository
+    - plans : PlanRepository
+    - profils : ProfilService
+    - moteur : MoteurRegles
+    - notificateur : Notificateur
+    - parametres : ParametresBoussole
+    - horloge : Clock
+    --
+    + envoyer(appelant : Appelant, offreId : UUID, message : String) : ResultatDemande
+    + relancer(appelant : Appelant, demandeId : UUID) : Demande
+    + rediriger(appelant : Appelant, demandeId : UUID, nouvelleOffreId : UUID) : ResultatDemande
+    + repondre(appelant : Appelant, demandeId : UUID, accepte : boolean, motif : String) : Demande
+    + accorderDerogation(appelant : Appelant, offreId : UUID, etudiantId : String) : OffreEncadree
+    + proposerEntente(appelant : Appelant, demandeId : UUID, sujet : String) : Entente
+    + soumettreEntente(appelant : Appelant, ententeId : UUID) : Entente
+    + deciderEntente(appelant : Appelant, ententeId : UUID, approuve : boolean, motif : String) : Entente
+    + traiterDelais(jour : LocalDate) : int
+    + fermerDemandesDe(offreId : UUID) : int
+    + indicateur(offreId : UUID) : IndicateurDisponibilite
+    + demandesVisiblesPar(appelant : Appelant) : List<Demande>
+    + ententeDe(demandeId : UUID) : Entente
+  }
   class Demande <<persistant BD>> {
     - id : UUID
+    - etudiantId : String
+    - etudiantNom : String
+    - offreId : UUID
     - etat : EtatDemande
     - message : String
     - envoyeeLe : LocalDate
     - echeanceReponse : LocalDate
+    - repondueLe : LocalDate
     - relanceUtilisee : boolean
-    - motifRefus : String [0..1]
+    - rappelEnvoye : boolean
+    - motifRefus : String
+    - historique : List<EvenementDemande>
     --
     + relancer(aujourdhui : LocalDate, prolongationJours : int) : void
+    + repondre(accepte : boolean, motif : String, aujourdhui : LocalDate) : void
+    + retirer(aujourdhui : LocalDate, raison : String) : void
     + expirer(aujourdhui : LocalDate) : boolean
+    + doitEtreRappelee(aujourdhui : LocalDate) : boolean
+    + marquerRappelee() : void
+    + noter(aujourdhui : LocalDate, note : String) : void
     + joursRestants(aujourdhui : LocalDate) : long
+    + delaiDeReponse() : long
   }
 }
 package "Moteur de règles" {
   class MoteurRegles <<service>> {
     - regles : List<Regle>
     --
-    + verifier(plan : PlanDeSession, profil : ProfilEtudiant, programme : Programme) : List<Verdict>
+    + verifier(contexte : ContexteVerification) : List<Verdict>
     + {static} estBloquant(verdicts : List<Verdict>) : boolean
+  }
+  class ContexteVerification {
+    - operation : Operation
+    - plan : PlanDeSession
+    - profil : ProfilEtudiant
+    - programme : Programme
+    - cours : Map<String, Cours>
+    - planifiesAvant : Set<String>
+    - offreVisee : OffreEncadree
+    - reponsePlanifium : List<Verdict>
+    --
+    + {static} pourOffre(operation : Operation, plan : PlanDeSession, profil : ProfilEtudiant, offre : OffreEncadree) : ContexteVerification
+    + verdictsDelegues(source : SourceCatalogue, codeRegle : String) : List<Verdict>
+    + sectionChoisie(sigle : String) : Section
+    + operation() : Operation
+    + plan() : PlanDeSession
+    + profil() : ProfilEtudiant
+    + programme() : Programme
+    + cours() : Map<String, Cours>
+    + offreVisee() : OffreEncadree
   }
   interface Regle {
     + code() : String
-    + evaluer(plan : PlanDeSession, profil : ProfilEtudiant, programme : Programme) : List<Verdict>
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
   }
   class Verdict {
     - codeRegle : String
     - statut : StatutVerdict
     - message : String
     - aVerifier : List<String>
-    - elementId : UUID [0..1]
+    - cibles : List<String>
     --
+    + {static} de(codeRegle : String, statut : StatutVerdict, message : String, cibles : String...) : Verdict
     + estBloquant() : boolean
+    + concerne(sigle : String) : boolean
+    + avecPrecision(precision : String) : Verdict
   }
 }
 package "Adaptateur Planifium" {
-  class PlanifiumAdapter <<adaptateur>> {
-    - urlBase : String
-    - delaiMaxMs : int
-    - cache : CacheSources
-    --
-    + chercherCours(sigles : List<String>, session : String) : List<Cours>
+  interface SourceCatalogue {
+    + rechercherCours(texte : String, session : String) : List<Cours>
+    + chercherCours(sigles : Collection<String>, session : String) : List<Cours>
     + lireProgramme(id : String) : Programme
-    + verifierPlan(session : String, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
-    - versVerdict(statut : String, aVerifier : List<String>) : Verdict
-    - verifierSiglesInconnus(demandes : List<String>, recus : List<String>) : List<String>
+    + verifierPlan(session : String, sigles : List<String>, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
+  }
+  class PlanifiumAdapter <<adaptateur>> {
+    - client : ClientPlanifium
+    - cache : CacheSources
+    - horloge : Clock
+    - json : ObjectMapper
+    - lecteur : LecteurPlanifium
+    --
+    + rechercherCours(texte : String, session : String) : List<Cours>
+    + chercherCours(sigles : Collection<String>, session : String) : List<Cours>
+    + lireProgramme(id : String) : Programme
+    + verifierPlan(session : String, sigles : List<String>, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
+    + {static} normaliserSigle(texte : String) : String
+    + {static} estSigleComplet(sigle : String) : boolean
+    + {static} joindre(textes : Collection<String>) : String
   }
 }
 ProfilEtudiant "1" -- "0..*" PlanDeSession : planifie >
-ProfilEtudiant "0..*" --> "1" Programme : inscrit à >
+ProfilEtudiant "0..*" ..> "1" Programme : programmeId >
 ProfilEtudiant "1" -- "0..*" Demande : envoie >
-Programme "1" *-- "1..*" Bloc : structure (par segments)
-Bloc "0..*" o-- "0..*" Cours : liste >
-Cours "1" *-- "0..*" Section : offerte en >
-Cours "1" *-- "0..1" Exigence : préalables >
-PlanDeSession "1" *-- "0..*" ElementPlan : contient >
-ElementPlan "0..*" --> "0..1" Cours : {xor}
-ElementPlan "0..*" --> "0..1" Section : section choisie >
-ElementPlan "0..*" --> "0..1" OffreEncadree : {xor}
-Demande "0..*" --> "1" OffreEncadree : vise >
-Demande "0..1" -- "0..1" ElementPlan : réserve >
+Programme "1" *-- "1..*" Bloc : par segments
+Cours "1" *-- "0..*" Section
+PlanDeSession "1" *-- "0..*" ElementPlan
+ElementPlan "0..*" ..> "0..1" Cours : sigle, crédits copiés >
+ElementPlan "0..*" ..> "0..1" OffreEncadree : offreId >
+Demande "0..*" ..> "1" OffreEncadree : offreId >
 PlanificationService --> MoteurRegles : fait vérifier >
 PlanificationService ..> PlanDeSession : modifie >
+DemandeService --> MoteurRegles : fait vérifier >
+DemandeService ..> Demande : modifie >
 MoteurRegles "1" o-- "1..*" Regle : applique >
+Regle ..> ContexteVerification : lit >
 Regle ..> Verdict : produit >
-Regle ..> PlanifiumAdapter : délègue préalables\net conflits >
-PlanifiumAdapter ..> Cours : crée (mapping) >
-PlanifiumAdapter ..> Programme : crée (mapping) >
-PlanifiumAdapter ..> Verdict : traduit yes/no/unknown >
-
-note as NRegles
-  <b>Où vivent les règles du programme</b>
-  Plafond de crédits : ReglePlafondCredits (plafond = 18)
-  Temps plein : RegleTempsPlein (seuil = 12)
-  Préalables : arbre Exigence (donnée) + RegleEligibilite,
-  qui délègue l'évaluation à Planifium (logique)
-  Blocs : Bloc.accepte(), Bloc.creditsComptes() (donnée)
-  + RegleRattachementProgramme (logique)
-  Détail des 7 règles : annexe 4
-end note
-NRegles .. Regle
-note bottom of Exigence
-  Composite : ExigenceCours, ExigenceToutes,
-  ExigenceUneParmi, ExigenceAuMoins,
-  ExigenceCredits, ExigenceManuelle (annexe 3)
-end note
-
-
+Regle ..> SourceCatalogue : 2 règles délèguent >
+SourceCatalogue <|.. PlanifiumAdapter
+PlanifiumAdapter ..> Cours : traduit >
+PlanifiumAdapter ..> Programme : traduit >
 legend right
-  <back:#DDEFD9> «persistant BD» </back> conservé d'une visite à l'autre, serveur (PostgreSQL)
-  <back:#FFF1C9> «copie datée BD» </back> copie datée d'une réponse Planifium, serveur (PostgreSQL)
-  <back:#E3ECF7> «service» </back> / <back:#F3E1F2> «adaptateur» </back> : non conservés (logique)
+  <back:#DDEFD9> «persistant BD» </back> conservé (PostgreSQL)
+  <back:#FFF1C9> «copie datée BD» </back> copie brute d'une réponse de Planifium (PostgreSQL)
+  <back:#E3ECF7> «service» </back> / <back:#F3E1F2> «adaptateur» </back> logique, non conservée
   Sans couleur : objets de calcul ou de présentation, non conservés
-  Chaque cadre porte le nom du composant B1 qui héberge ses classes.
+  Généré depuis src/main/java. Chaque cadre nomme le composant B1.
 endlegend
-
 @enduml

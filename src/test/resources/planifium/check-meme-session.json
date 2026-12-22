@@ -1,0 +1,62 @@
+{
+  "semester": "H27",
+  "credits": 6.0,
+  "courses": [
+    {
+      "id": "IFT2015",
+      "name": "Structures de données",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "yes",
+        "missing_courses": [],
+        "unmet": [],
+        "to_verify": [],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    },
+    {
+      "id": "IFT2935",
+      "name": "Bases de données",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "no",
+        "missing_courses": [
+          "IFT2015"
+        ],
+        "unmet": [],
+        "to_verify": [],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    }
+  ],
+  "selected": [
+    "H27IFT2015A"
+  ],
+  "conflicts": [],
+  "warnings": [],
+  "unselected": [
+    "IFT2935"
+  ],
+  "missing_choices": [],
+  "unscheduled": [],
+  "issues": [
+    {
+      "kind": "prerequisite_same_term",
+      "message": "IFT2935 exige IFT2015, planifié à la même session",
+      "courses": [
+        "IFT2935",
+        "IFT2015"
+      ]
+    }
+  ]
+}
