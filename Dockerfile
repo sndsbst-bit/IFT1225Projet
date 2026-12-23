@@ -8,7 +8,9 @@ RUN mvn -B -q package -DskipTests
 
 # Étape « tests » : docker compose run --rm --build tests
 FROM construction AS tests
-CMD ["mvn", "-B", "test"]
+# Un premier passage télécharge tout : les tests tournent ensuite sans réseau.
+RUN mvn -B -q test -Dmaven.test.failure.ignore=true
+CMD ["mvn", "-B", "-o", "test"]
 
 # Étape finale : seulement Java et l'application
 FROM eclipse-temurin:21-jre
