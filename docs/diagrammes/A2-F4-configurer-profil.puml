@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam SwimlaneTitleFontStyle bold
-title F4 — Configurer son profil et son programme (CU01)
+title F4 · Configurer son profil et son programme (CU01)
 |Personne étudiante|
 start
 :Se connecte (authentification UdeM);

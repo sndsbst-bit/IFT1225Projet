@@ -124,7 +124,7 @@ def dessiner(nom, titre, noms, relations, notes="", horizontal=False):
 PRINCIPALE = ["ProfilEtudiant", "Programme", "Bloc", "Cours", "Section", "OffreEncadree", "PlanDeSession",
               "ElementPlan", "PlanificationService", "DemandeService", "Demande", "MoteurRegles",
               "ContexteVerification", "Regle", "Verdict", "SourceCatalogue", "PlanifiumAdapter"]
-dessiner("B2-classes-vue-principale", "B2 — Diagramme de classes : vue principale (phase 3)", PRINCIPALE, """
+dessiner("B2-classes-vue-principale", "B2 · Diagramme de classes : vue principale (phase 3)", PRINCIPALE, """
 ProfilEtudiant "1" -- "0..*" PlanDeSession : planifie >
 ProfilEtudiant "0..*" ..> "1" Programme : programmeId >
 ProfilEtudiant "1" -- "0..*" Demande : envoie >
@@ -152,7 +152,7 @@ MODELE = [n for n, (p, g, s, _, _) in CLASSES.items()
           and not n.endswith("Service") and n not in ("CacheSources", "Notificateur", "GestionnaireEcheances", "FiltreOffre",
                                                       "ResultatRecherche", "ResultatPlanification", "ResultatDemande",
                                                       "ProgressionBloc", "IndicateurDisponibilite")]
-dessiner("B2-classes-annexe-a-modele", "B2 — Modèle complet (phase 3)", MODELE, """
+dessiner("B2-classes-annexe-a-modele", "B2 · Modèle complet (phase 3)", MODELE, """
 ProfilEtudiant "1" *-- "0..*" CoursReussi
 ProfilEtudiant --> Provenance
 ProfilEtudiant "1" -- "0..*" PlanDeSession
@@ -196,7 +196,7 @@ SERVICES = ["ControleurOffre", "ControleurPlan", "ControleurProfil", "Controleur
             "CacheSources", "SourceDossier", "ReleveFichierAdapter", "CalendrierAdapter", "Notificateur",
             "PlanRepository", "DemandeRepository", "EntenteRepository", "OffreRepository", "RepereRepository",
             "ProfilRepository", "EcheanceRepository", "ReponseEnCacheRepository", "NotificationRepository"]
-dessiner("B2-classes-annexe-b-services", "B2 — Services, règles, adaptateurs et dépôts (phase 3)", SERVICES, """
+dessiner("B2-classes-annexe-b-services", "B2 · Services, règles, adaptateurs et dépôts (phase 3)", SERVICES, """
 ControleurPlan --> PlanificationService
 ControleurDemandes --> DemandeService
 ControleurOffre --> CatalogueService

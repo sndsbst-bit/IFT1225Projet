@@ -6,7 +6,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam SwimlaneTitleFontStyle bold
-title F2 — Demander un projet supervisé (CU05, CU06, CU07)
+title F2 · Demander un projet supervisé (CU05, CU06, CU07)
 |Personne étudiante|
 start
 :Choisit une offre de projet;

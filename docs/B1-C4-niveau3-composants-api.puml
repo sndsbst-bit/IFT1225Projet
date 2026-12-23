@@ -4,7 +4,7 @@ skinparam defaultFontName DejaVu Sans
 skinparam wrapWidth 220
 LAYOUT_TOP_DOWN()
 ' Révision phase 3 : comptes de démonstration, relevé en fichier, calendrier en configuration, notifications dans l'application.
-title Niveau 3 — Composants de l'API applicative (Java 21 / Spring Boot, révisé en phase 3)
+title Niveau 3 · Composants de l'API applicative (Java 21 / Spring Boot, révisé en phase 3)
 
 Container(spa, "Application web", "HTML, CSS, JavaScript", "Interface de Boussole, servie par le même serveur")
 ContainerDb(bd, "Base de données", "PostgreSQL", "Objets conservés et copies datées")

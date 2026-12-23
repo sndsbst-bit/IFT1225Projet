@@ -20,7 +20,7 @@ actor "Planifium\n(cours, programmes,\nhoraires)" as REP <<système externe>>
 actor "Calendrier\nuniversitaire" as CAL <<système externe>>
 actor "Service de\ncourriel" as MAIL <<système externe>>
 
-rectangle "Boussole — plateforme de planification des études" {
+rectangle "Boussole · plateforme de planification des études" {
   usecase "CU01 Configurer son profil\net son programme" as CU01
   usecase "CU02 Explorer l'offre\nunifiée" as CU02
   usecase "CU03 Construire son\nplan de session" as CU03

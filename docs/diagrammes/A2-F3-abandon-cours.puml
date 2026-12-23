@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam SwimlaneTitleFontStyle bold
-title F3 — Modifier ou abandonner une inscription avant l'échéance (CU09)
+title F3 · Modifier ou abandonner une inscription avant l'échéance (CU09)
 |Calendrier universitaire|
 start
 :Publie les dates limites\n(modification, abandon avec frais);

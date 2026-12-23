@@ -3,7 +3,7 @@
 !include <C4/C4_Context>
 skinparam defaultFontName DejaVu Sans
 LAYOUT_TOP_DOWN()
-title Niveau 1 — Contexte du système Boussole (révisé en phase 2)
+title Niveau 1 · Contexte du système Boussole (révisé en phase 2)
 
 Person(etu, "Personne étudiante", "Construit son plan de session et projette son cheminement.")
 Person(enc, "Personne qui encadre", "Professeur ou chargé·e de projet ; publie des places, traite les demandes.")

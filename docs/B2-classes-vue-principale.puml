@@ -15,7 +15,7 @@ skinparam class {
   BackgroundColor<<adaptateur>> #F3E1F2
 }
 hide empty members
-title B2 — Diagramme de classes : vue principale (phase 3)
+title B2 · Diagramme de classes : vue principale (phase 3)
 
 package "Service de profil" {
   class ProfilEtudiant <<persistant BD>> {

@@ -4,7 +4,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam NoteBackgroundColor #FFF8DC
-title B4 — Parcours d'une donnée : le plan de session (ajout de IFT2255, section A26IFT2255A)
+title B4 · Parcours d'une donnée : le plan de session (ajout de IFT2255, section A26IFT2255A)
 
 |Application web|
 start

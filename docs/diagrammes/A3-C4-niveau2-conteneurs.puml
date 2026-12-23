@@ -9,7 +9,7 @@
 !include <C4/C4_Container>
 skinparam defaultFontName DejaVu Sans
 LAYOUT_TOP_DOWN()
-title Niveau 2 — Conteneurs du système Boussole (révisé en phase 3)
+title Niveau 2 · Conteneurs du système Boussole (révisé en phase 3)
 
 Person(etu, "Personne étudiante", "")
 Person(enc, "Personne qui encadre /\nlaboratoire / organisation", "")

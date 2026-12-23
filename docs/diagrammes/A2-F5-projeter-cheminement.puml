@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam SwimlaneTitleFontStyle bold
-title F5 — Projeter un cheminement sur plusieurs sessions (CU10)
+title F5 · Projeter un cheminement sur plusieurs sessions (CU10)
 |Personne étudiante|
 start
 :Ouvre la vue multi-sessions;

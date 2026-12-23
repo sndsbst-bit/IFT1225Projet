@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam ActivityBackgroundColor #F4F7FB
 skinparam ActivityBorderColor #2F4F6F
 skinparam SwimlaneTitleFontStyle bold
-title F1 — Ajouter un cours au plan de session (CU03 + CU04)
+title F1 · Ajouter un cours au plan de session (CU03 + CU04)
 |Personne étudiante|
 start
 :Choisit un cours dans l'offre;
