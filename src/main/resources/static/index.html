@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Boussole</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div>
+      <h1>Boussole <span class="sous-titre" id="session"></span></h1>
+      <p id="resume-profil" class="profil"></p>
+    </div>
+    <div class="temps">
+      <span>Date : <strong id="date"></strong></span>
+      <label>Compte : <select id="compte"></select></label>
+    </div>
+  </header>
+
+  <div id="outils-demo" class="outils" hidden>
+    <strong>Démonstration</strong>
+    <button id="avancer" class="btn">Avancer d'un jour</button>
+    <button id="panne" class="btn"></button>
+    <button id="reinitialiser" class="btn btn-discret">Tout réinitialiser</button>
+  </div>
+  <div id="bandeau-echeance" class="bandeau"></div>
+  <div class="message" id="message" role="status" aria-live="polite" style="margin:12px 24px 0"></div>
+
+  <main id="vue-etudiant" class="grille" hidden>
+    <section class="panneau" aria-labelledby="titre-offre">
+      <h2 id="titre-offre">Offre de la session</h2>
+      <div class="onglets">
+        <button class="onglet" data-onglet="cours">Cours</button>
+        <button class="onglet" data-onglet="projets">Projets supervisés</button>
+        <button class="onglet" data-onglet="activites">Activités</button>
+      </div>
+      <form id="form-recherche" class="ligne-recherche">
+        <input id="recherche" type="search" aria-label="Rechercher">
+        <label id="zone-admissible" class="etiquette" hidden><input type="checkbox" id="admissibles"> admissible</label>
+        <button class="btn btn-principal">Chercher</button>
+      </form>
+      <div id="liste-offre"></div>
+    </section>
+
+    <section class="panneau" aria-labelledby="titre-plan">
+      <h2 id="titre-plan">Mon plan</h2>
+      <div id="temps-plein"></div>
+      <div id="plan"></div>
+      <button id="confirmer" class="btn btn-principal"></button>
+      <h3>Progression dans le programme</h3>
+      <p class="aide">Foncé : cours réussis qui comptent sûrement. Pâle : maximum possible avec les cours prévus. Les totaux viennent des blocs de Planifium et ne sont pas les totaux officiels.</p>
+      <div id="progression"></div>
+
+      <h3>Mon dossier</h3>
+      <div id="dossier"></div>
+      <details id="zone-import">
+        <summary>Importer un relevé de notes ou saisir mes cours</summary>
+        <form id="form-import">
+          <input type="file" id="fichier-releve" accept=".json,application/json" aria-label="Fichier de relevé">
+          <label class="case"><input type="checkbox" id="consentement"> J'accepte que Boussole lise mon relevé et conserve mes cours réussis.</label>
+          <button class="btn">Importer</button>
+          <p class="aide">Fichiers d'essai : <a href="exemples/releve-camille.json" download>relevé de Camille</a>, <a href="exemples/releve-alex.json" download>relevé d'Alex</a>.</p>
+        </form>
+        <form id="form-saisie">
+          <label for="saisie">Sinon, saisir les sigles réussis, séparés par des virgules :</label>
+          <textarea id="saisie" rows="2" placeholder="IFT1015, IFT1025"></textarea>
+          <button class="btn">Enregistrer la saisie</button>
+        </form>
+      </details>
+
+      <h3>Mes demandes de projet</h3>
+      <div id="demandes"></div>
+    </section>
+  </main>
+
+  <main id="vue-gestion" class="grille" hidden>
+    <section class="panneau">
+      <h2 id="titre-gestion"></h2>
+      <div id="demandes-recues"></div>
+    </section>
+    <section class="panneau" id="panneau-offres">
+      <h2>Mes offres</h2>
+      <div id="mes-offres"></div>
+    </section>
+  </main>
+
+  <section class="panneau journal" aria-labelledby="titre-notifications">
+    <h2 id="titre-notifications">Notifications</h2>
+    <ul id="notifications"></ul>
+  </section>
+
+  <dialog id="dialogue">
+    <form method="dialog">
+      <h2 id="dialogue-titre"></h2>
+      <p id="dialogue-texte"></p>
+      <label class="case" id="dialogue-case"><input type="checkbox" id="compris"> <span>J'ai compris la conséquence et je continue.</span></label>
+      <textarea id="dialogue-saisie" rows="3" aria-labelledby="dialogue-texte"></textarea>
+      <div class="actions">
+        <button value="annuler" class="btn" formnovalidate>Annuler</button>
+        <button value="ok" id="dialogue-ok" class="btn btn-principal">Continuer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

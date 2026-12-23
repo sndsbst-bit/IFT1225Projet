@@ -10,14 +10,14 @@ title B4 — Parcours d'une donnée : le plan de session (ajout de IFT2255, sect
 start
 :Clic « Ajouter » sur la section A26IFT2255A;
 :POST /api/plans/{id}/elements { sigle, sectionId };
-note right: <b>Échange</b> : JSON / HTTPS + jeton OIDC
+note right: <b>Échange</b> : JSON / HTTPS + en-tête X-Compte (phase 3)
 
 |Contrôleurs REST|
-:Vérifier l'identité et que le plan appartient à la personne;
-:PlanificationService.ajouterCours(planId, sigle, sectionId);
+:Identifier l'appelant;
+:PlanificationService.ajouterCours(appelant, planId, sigle, sectionId);
 
 |Service de planification|
-:Charger PlanDeSession et ProfilEtudiant (Dépôts);
+:Charger PlanDeSession et ProfilEtudiant (Dépôts)\net vérifier que le plan appartient à la personne;
 note right
   <b>Préservation</b> : lignes PostgreSQL → objets
   coursReussis, provenance (importée / saisie)
@@ -35,10 +35,11 @@ if (Planifium répond ?) then (oui)
   :<b>Mapping</b> réponse → Verdict;
   note right
     eligibility yes → RESPECTEE
-    eligibility no → BLOQUANTE (missing_courses nommés)
+    eligibility no → BLOQUANTE (missing_courses et unmet nommés)
     eligibility unknown → A_VERIFIER (to_verify affichés)
     conflicts → BLOQUANTE ; warnings, unselected → AVERTISSEMENT
     issues (déjà réussi, doublon, exclusion) → BLOQUANTE
+    missing_choices → A_VERIFIER (phase 3)
   end note
 else (non)
   :Verdicts NON_VERIFIABLE\n(jamais « respectée »);
@@ -53,11 +54,11 @@ endif
 
 |Service de planification|
 if (Au moins un verdict BLOQUANTE ?) then (oui)
-  :Plan inchangé;
+  :Plan inchangé (HTTP 422);
 else (non)
   :plan.ajouter(element) ;\nrecalculer crédits, temps plein, progression par bloc;
-  :Enregistrer le plan et l'historique\n(transaction, Dépôts → PostgreSQL);
-  note right: <b>Préservation</b> : PlanDeSession, ElementPlan, journal
+  :Enregistrer le plan\n(transaction, Dépôts → PostgreSQL);
+  note right: <b>Préservation</b> : PlanDeSession, ElementPlan
 endif
 
 |Contrôleurs REST|

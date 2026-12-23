@@ -1,0 +1,74 @@
+{
+  "_note": "Relevé fictif pour la démonstration.",
+  "matricule": "20000001",
+  "nom": "Camille Roy",
+  "programmeId": "117510",
+  "cours": [
+    {
+      "sigle": "IFT1005",
+      "credits": 3,
+      "session": "A25",
+      "note": "A-"
+    },
+    {
+      "sigle": "IFT1015",
+      "credits": 3,
+      "session": "A25",
+      "note": "A"
+    },
+    {
+      "sigle": "IFT1065",
+      "credits": 3,
+      "session": "A25",
+      "note": "B+"
+    },
+    {
+      "sigle": "MAT1400",
+      "credits": 4,
+      "session": "A25",
+      "note": "B"
+    },
+    {
+      "sigle": "IFT1025",
+      "credits": 3,
+      "session": "H26",
+      "note": "A-"
+    },
+    {
+      "sigle": "IFT1215",
+      "credits": 3,
+      "session": "H26",
+      "note": "B+"
+    },
+    {
+      "sigle": "IFT1227",
+      "credits": 3,
+      "session": "H26",
+      "note": "B"
+    },
+    {
+      "sigle": "MAT1978",
+      "credits": 4,
+      "session": "H26",
+      "note": "B-"
+    },
+    {
+      "sigle": "STT1700",
+      "credits": 3,
+      "session": "A26",
+      "note": "B+"
+    },
+    {
+      "sigle": "IFT1575",
+      "credits": 3,
+      "session": "A26",
+      "note": "A"
+    },
+    {
+      "sigle": "MAT1600",
+      "credits": 4,
+      "session": "A26",
+      "note": "E"
+    }
+  ]
+}

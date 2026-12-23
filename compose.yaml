@@ -1,0 +1,42 @@
+# Toutes les variables ont une valeur par défaut : aucun fichier .env n'est nécessaire pour l'essai.
+services:
+  application:
+    build: .
+    ports:
+      - "${BOUSSOLE_PORT:-8080}:8080"
+    environment:
+      BOUSSOLE_BD_URL: jdbc:postgresql://bd:5432/boussole
+      BOUSSOLE_BD_UTILISATEUR: boussole
+      BOUSSOLE_BD_MOT_DE_PASSE: ${BOUSSOLE_BD_MOT_DE_PASSE:-boussole}
+      BOUSSOLE_DEMO: ${BOUSSOLE_DEMO:-true}
+      BOUSSOLE_DATE: ${BOUSSOLE_DATE-2027-01-08}
+      BOUSSOLE_SESSION: ${BOUSSOLE_SESSION:-H27}
+      PLANIFIUM_URL: ${PLANIFIUM_URL:-https://planifium-api.onrender.com/api/v1}
+      PLANIFIUM_DELAI_MS: ${PLANIFIUM_DELAI_MS:-10000}
+    depends_on:
+      bd:
+        condition: service_healthy
+
+  bd:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: boussole
+      POSTGRES_USER: boussole
+      POSTGRES_PASSWORD: ${BOUSSOLE_BD_MOT_DE_PASSE:-boussole}
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U boussole -d boussole"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Tests unitaires : ni base de données, ni Planifium.
+  tests:
+    build:
+      context: .
+      target: tests
+    profiles: ["tests"]
+
+volumes:
+  donnees:

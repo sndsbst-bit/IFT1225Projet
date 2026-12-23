@@ -1,0 +1,104 @@
+{
+  "id": "117510",
+  "name": "Baccalauréat en informatique (B. Sc.)",
+  "description": "",
+  "structure": "",
+  "segments": [
+    {
+      "id": "Segment 01",
+      "name": "Commun",
+      "description": "",
+      "blocs": [
+        {
+          "id": "Bloc 01A",
+          "name": "Programmation",
+          "description": "",
+          "type": "Obligatoire",
+          "min": 15,
+          "max": 15,
+          "courses": [
+            "IFT1005",
+            "IFT1015",
+            "IFT1025",
+            "IFT2015",
+            "IFT2035"
+          ]
+        },
+        {
+          "id": "Bloc 01Z",
+          "name": "",
+          "description": "",
+          "type": "Choix",
+          "min": 6,
+          "max": 6,
+          "courses": []
+        }
+      ]
+    },
+    {
+      "id": "Segment 76",
+      "name": "Orientation générale",
+      "description": "",
+      "blocs": [
+        {
+          "id": "Bloc 76C",
+          "name": "Cours complémentaires",
+          "description": "",
+          "type": "option",
+          "min": 12,
+          "max": 18,
+          "courses": [
+            "IFT3225",
+            "IFT3395"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Segment 78",
+      "name": "Cheminement honor",
+      "description": "",
+      "blocs": [
+        {
+          "id": "Bloc 78B",
+          "name": "Projet honor",
+          "description": "",
+          "type": "Obligatoire",
+          "min": 3,
+          "max": 3,
+          "courses": [
+            "IFT4055"
+          ]
+        }
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "title": "générale",
+      "kind": "orientation",
+      "segments": [
+        "segment 01",
+        "segment 76"
+      ]
+    },
+    {
+      "title": "honor",
+      "kind": "cheminement",
+      "segments": [
+        "segment 01",
+        "segment 78"
+      ]
+    }
+  ],
+  "courses": [
+    "IFT1005",
+    "IFT1015",
+    "IFT1025",
+    "IFT2015",
+    "IFT2035",
+    "IFT3225",
+    "IFT3395",
+    "IFT4055"
+  ]
+}

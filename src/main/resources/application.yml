@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: boussole
+  datasource:
+    url: ${BOUSSOLE_BD_URL:jdbc:postgresql://localhost:5432/boussole}
+    username: ${BOUSSOLE_BD_UTILISATEUR:boussole}
+    password: ${BOUSSOLE_BD_MOT_DE_PASSE:boussole}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+server:
+  port: 8080
+
+boussole:
+  # Plafond et seuil : règlement des études ; Planifium ne les fournit pas.
+  plafond-credits: 18
+  seuil-temps-plein: 12
+  consequence-temps-partiel: "Le temps partiel peut réduire ou suspendre vos prêts et bourses (Aide financière aux études)."
+  prolongation-relance-jours: 3
+  session-par-defaut: ${BOUSSOLE_SESSION:H27}
+  programme-par-defaut: "117510"
+  parcours-par-defaut: "générale"
+  planifium:
+    url-base: ${PLANIFIUM_URL:https://planifium-api.onrender.com/api/v1}
+    delai-max-ms: ${PLANIFIUM_DELAI_MS:10000}
+  demo:
+    active: ${BOUSSOLE_DEMO:true}
+    # Date de départ de l'horloge. Vide = date réelle.
+    date-initiale: ${BOUSSOLE_DATE:2027-01-08}
+  # Dates illustratives, à remplacer par celles du calendrier officiel de l'UdeM.
+  calendrier:
+    - type: MODIFICATION_SANS_FRAIS
+      session: A26
+      date: 2026-09-16
+      consequence: "L'ajout d'un cours n'est plus possible."
+    - type: ABANDON_AVEC_FRAIS
+      session: A26
+      date: 2026-11-06
+      consequence: "Les droits de scolarité restent dus et une mention d'abandon apparaît au relevé."
+    - type: MODIFICATION_SANS_FRAIS
+      session: H27
+      date: 2027-01-21
+      consequence: "L'ajout d'un cours n'est plus possible."
+    - type: ABANDON_AVEC_FRAIS
+      session: H27
+      date: 2027-03-12
+      consequence: "Les droits de scolarité restent dus et une mention d'abandon apparaît au relevé."
+  # Comptes fictifs : ils remplacent l'authentification UdeM.
+  comptes:
+    - {id: camille, nom: "Camille Roy", role: ETUDIANT, matricule: "20000001"}
+    - {id: alex, nom: "Alex Tremblay", role: ETUDIANT, matricule: "20000002"}
+    - {id: lavoie, nom: "Prof. Lavoie", role: ENCADRANT}
+    - {id: okonkwo, nom: "Prof. Okonkwo", role: ENCADRANT}
+    - {id: conseil, nom: "Conseil de programme", role: CONSEIL}

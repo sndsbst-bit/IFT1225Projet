@@ -1,0 +1,34 @@
+{
+  "semester": "H27",
+  "credits": 3.0,
+  "courses": [
+    {
+      "id": "IFT1969",
+      "name": "Programmation scientifique en langage C",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "unknown",
+        "missing_courses": [],
+        "unmet": [],
+        "to_verify": [
+          "Collège 201-203-77 et 201-105-77"
+        ],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    }
+  ],
+  "selected": [
+    "H27IFT1969A"
+  ],
+  "conflicts": [],
+  "warnings": [],
+  "unselected": [],
+  "missing_choices": [],
+  "unscheduled": [],
+  "issues": []
+}

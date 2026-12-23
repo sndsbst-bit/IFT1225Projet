@@ -1,0 +1,122 @@
+[
+  {
+    "id": "IFT2255",
+    "name": "Génie logiciel",
+    "credits": 3.0,
+    "description": "Introduction au génie logiciel.",
+    "available_terms": {
+      "autumn": true,
+      "winter": false,
+      "summer": true
+    },
+    "available_periods": {
+      "daytime": true,
+      "evening": false
+    },
+    "schedules": [
+      {
+        "id": "H27IFT2255",
+        "course_id": "IFT2255",
+        "name": "Génie logiciel",
+        "semester": "H27",
+        "updated_at": "2026-05-27",
+        "sections": [
+          {
+            "id": "H27IFT2255A",
+            "name": "A",
+            "teachers": [],
+            "capacity": 74,
+            "enrolled": 2,
+            "meetings": [
+              {
+                "kind": "TH",
+                "day": "Ma",
+                "weekday": 2,
+                "start_time": "09:30",
+                "end_time": "10:29",
+                "periods": [
+                  {
+                    "start_date": "2027-01-07",
+                    "end_date": "2027-02-19",
+                    "mode": "P",
+                    "location": {
+                      "campus": "Montréal"
+                    }
+                  },
+                  {
+                    "start_date": "2027-03-08",
+                    "end_date": "2027-04-16",
+                    "mode": "P",
+                    "location": {
+                      "campus": "Montréal"
+                    }
+                  }
+                ],
+                "subgroup": null
+              },
+              {
+                "kind": "TP",
+                "day": "Ma",
+                "weekday": 2,
+                "start_time": "10:30",
+                "end_time": "12:29",
+                "periods": [
+                  {
+                    "start_date": "2027-01-07",
+                    "end_date": "2027-02-19",
+                    "mode": "P",
+                    "location": {
+                      "campus": "Montréal"
+                    }
+                  }
+                ],
+                "subgroup": "A101"
+              },
+              {
+                "kind": "TH",
+                "day": "Je",
+                "weekday": 4,
+                "start_time": "10:30",
+                "end_time": "12:29",
+                "periods": [
+                  {
+                    "start_date": "2027-01-07",
+                    "end_date": "2027-02-26",
+                    "mode": "P",
+                    "location": {
+                      "campus": "Montréal"
+                    }
+                  }
+                ],
+                "subgroup": null
+              }
+            ],
+            "exams": [],
+            "unscheduled": [],
+            "synthetic": false,
+            "choices": []
+          }
+        ]
+      }
+    ],
+    "requirement_text": "prerequisite_courses :  IFT1025",
+    "equivalent_courses": [],
+    "prerequisite_courses": [
+      "IFT1025"
+    ],
+    "concomitant_courses": [],
+    "requirements": {
+      "prerequisites": {
+        "type": "course",
+        "id": "IFT1025"
+      },
+      "concomitants": null,
+      "equivalents": null,
+      "exclusions": [],
+      "notes": [],
+      "status": "exact",
+      "unparsed": [],
+      "parser_version": 1
+    }
+  }
+]

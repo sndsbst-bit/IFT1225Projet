@@ -1,0 +1,14 @@
+{
+  "_note": "Relevé fictif pour la démonstration.",
+  "matricule": "20000002",
+  "nom": "Alex Tremblay",
+  "programmeId": "117510",
+  "cours": [
+    {
+      "sigle": "IFT1015",
+      "credits": 3,
+      "session": "A26",
+      "note": "B"
+    }
+  ]
+}

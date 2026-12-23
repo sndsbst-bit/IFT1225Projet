@@ -4,8 +4,8 @@ skinparam classAttributeIconSize 0
 skinparam shadowing false
 skinparam packageStyle rectangle
 skinparam linetype polyline
-skinparam nodesep 40
-skinparam ranksep 50
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #2F4F6F
@@ -15,100 +15,296 @@ skinparam class {
   BackgroundColor<<adaptateur>> #F3E1F2
 }
 hide empty members
-title B2 — Annexe 4 : services, règles, adaptateurs, dépôts
+title B2 — Services, règles, adaptateurs et dépôts (phase 3)
+left to right direction
 
 package "Contrôleurs REST" {
-  class ControleurPlan <<RestController>> {
-    + ajouter(planId : UUID, sigle : String, sectionId : String) : ResponseEntity<List<Verdict>>
-    + confirmer(planId : UUID, consequenceAcceptee : boolean) : ResponseEntity<List<Verdict>>
+  class ControleurOffre {
+    - catalogue : CatalogueService
+    - profils : ProfilService
+    - demandes : DemandeService
+    --
+    + rechercher(appelant : Appelant, session : String, texte : String, types : Set<TypeOffre>, domaine : String, admissibles : boolean, cours : boolean) : RechercheVue
+    + cours(appelant : Appelant, sigle : String, session : String) : CoursVue
+    + miennes(appelant : Appelant) : List<OffreVue>
+    + NouvelleOffre(type : TypeOffre, titre : String, domaine : String, session : String, credits : double, capacite : int, creditsMinimum : int, delaiReponseJours : int, organisationExterne : boolean) : public record
+    + publier(appelant : Appelant, n : NouvelleOffre) : OffreVue
+    + ModificationOffre(titre : String, domaine : String, credits : double, capacite : int) : public record
+    + modifier(appelant : Appelant, id : UUID, m : ModificationOffre) : OffreVue
+    + Decision(approuve : boolean, motif : String) : public record
+    + valider(appelant : Appelant, id : UUID, d : Decision) : OffreVue
+    + retirer(appelant : Appelant, id : UUID) : ResponseEntity<Void>
+    + reperes(appelant : Appelant, cible : String) : List<RepereVue>
+    + NouveauRepere(cible : String, texte : String) : public record
+    + soumettre(appelant : Appelant, r : NouveauRepere) : RepereVue
+    + moderer(appelant : Appelant, id : UUID, d : Decision) : RepereVue
   }
-  class ControleurDemandes <<RestController>> {
-    + envoyer(offreId : UUID, message : String) : ResponseEntity<Demande>
-    + relancer(demandeId : UUID) : ResponseEntity<Demande>
+  class ControleurPlan {
+    - planification : PlanificationService
+    --
+    + lire(appelant : Appelant, session : String) : PlanVue
+    + NouvelElement(sigle : String, sectionId : String, offreId : UUID) : public record
+    + ajouter(appelant : Appelant, planId : UUID, e : NouvelElement) : ResponseEntity<?>
+    + retirer(appelant : Appelant, planId : UUID, elementId : UUID, consequenceAcceptee : boolean) : ResponseEntity<ResultatPlanVue>
+    + Confirmation(consequenceAcceptee : boolean) : public record
+    + confirmer(appelant : Appelant, planId : UUID, c : Confirmation) : ResponseEntity<ResultatPlanVue>
+    + Intention(session : String, sigle : String) : public record
+    + projeter(appelant : Appelant, i : Intention) : ResponseEntity<ResultatPlanVue>
+  }
+  class ControleurProfil {
+    - profils : ProfilService
+    --
+    + lire(appelant : Appelant) : ProfilVue
+    + Import(consentement : boolean, contenu : String) : public record
+    + importer(appelant : Appelant, i : Import) : ProfilVue
+    + Saisie(sigles : Set<String>) : public record
+    + saisir(appelant : Appelant, s : Saisie) : ProfilVue
+  }
+  class ControleurDemandes {
+    - demandes : DemandeService
+    - catalogue : CatalogueService
+    - horloge : Clock
+    --
+    + lister(appelant : Appelant) : List<DemandeVue>
+    + NouvelleDemande(offreId : UUID, message : String) : public record
+    + envoyer(appelant : Appelant, n : NouvelleDemande) : ResponseEntity<ResultatDemandeVue>
+    + relancer(appelant : Appelant, id : UUID) : DemandeVue
+    + Redirection(offreId : UUID) : public record
+    + rediriger(appelant : Appelant, id : UUID, r : Redirection) : ResponseEntity<ResultatDemandeVue>
+    + Reponse(accepte : boolean, motif : String) : public record
+    + repondre(appelant : Appelant, id : UUID, r : Reponse) : DemandeVue
+    + NouvelleEntente(sujet : String) : public record
+    + proposer(appelant : Appelant, id : UUID, n : NouvelleEntente) : EntenteVue
+    + soumettre(appelant : Appelant, id : UUID) : EntenteVue
+    + decider(appelant : Appelant, id : UUID, r : Reponse) : EntenteVue
+    + Derogation(etudiantId : String) : public record
+    + deroger(appelant : Appelant, id : UUID, d : Derogation) : ResponseEntity<Void>
+  }
+  class ControleurContexte {
+    - comptes : Comptes
+    - parametres : ParametresBoussole
+    - horlogeDemo : HorlogeBoussole
+    - horloge : Clock
+    - echeances : EcheanceRepository
+    - notifications : NotificationRepository
+    - gestionnaire : GestionnaireEcheances
+    - planifium : ClientPlanifiumHttp
+    - donnees : DonneesDemo
+    --
+    + CompteVue(id : String, nom : String, role : String) : public record
+    + ContexteVue(aujourdhui : LocalDate, session : String, plafondCredits : int, seuilTempsPlein : int, demo : boolean, panneSimulee : boolean, comptes : List<CompteVue>, echeances : List<Echeance>) : public record
+    + contexte() : ContexteVue
+    + notifications(appelant : Appelant) : List<Notification>
+    + avancer() : ContexteVue
+    + Panne(active : boolean) : public record
+    + simulerPanne(panne : Panne) : ContexteVue
+    + reinitialiser() : ContexteVue
   }
 }
 package "Service de planification" {
   class PlanificationService <<service>> {
-    + ajouterCours(planId : UUID, sigle : String, sectionId : String) : List<Verdict>
-    + ajouterOffre(planId : UUID, offreId : UUID) : List<Verdict>
-    + retirerElement(planId : UUID, elementId : UUID) : List<Verdict>
-    + confirmerPlan(planId : UUID, consequenceAcceptee : boolean) : List<Verdict>
-    + projeterIntention(etudiantId : UUID, session : String, sigle : String) : List<Verdict>
-    + calculerProgression(etudiantId : UUID) : Map<String, Double>
+    - plans : PlanRepository
+    - profils : ProfilService
+    - catalogue : CatalogueService
+    - moteur : MoteurRegles
+    - horloge : Clock
+    --
+    + planPour(appelant : Appelant, session : String) : PlanDeSession
+    + ajouterCours(appelant : Appelant, planId : UUID, sigle : String, sectionId : String) : ResultatPlanification
+    + ajouterActivite(appelant : Appelant, planId : UUID, offreId : UUID) : PlanDeSession
+    + retirerElement(appelant : Appelant, planId : UUID, elementId : UUID, consequenceAcceptee : boolean) : ResultatPlanification
+    + confirmerPlan(appelant : Appelant, planId : UUID, consequenceAcceptee : boolean) : ResultatPlanification
+    + projeterIntention(appelant : Appelant, session : String, sigle : String) : ResultatPlanification
+    + calculerProgression(appelant : Appelant, session : String) : List<ProgressionBloc>
   }
 }
 package "Service des demandes" {
   class DemandeService <<service>> {
-    + envoyer(etudiantId : UUID, offreId : UUID, message : String) : Demande
-    + relancer(demandeId : UUID) : Demande
-    + rediriger(demandeId : UUID, nouvelleOffreId : UUID) : Demande
-    + repondre(demandeId : UUID, accepte : boolean, motif : String) : Demande
-    + proposerEntente(demandeId : UUID, sujet : String, credits : double) : Entente
-    + deciderEntente(ententeId : UUID, approuve : boolean, motif : String) : Entente
-    + traiterDelais(aujourdhui : LocalDate) : int
+    - demandes : DemandeRepository
+    - ententes : EntenteRepository
+    - offres : OffreRepository
+    - plans : PlanRepository
+    - profils : ProfilService
+    - moteur : MoteurRegles
+    - notificateur : Notificateur
+    - parametres : ParametresBoussole
+    - horloge : Clock
+    --
+    + envoyer(appelant : Appelant, offreId : UUID, message : String) : ResultatDemande
+    + relancer(appelant : Appelant, demandeId : UUID) : Demande
+    + rediriger(appelant : Appelant, demandeId : UUID, nouvelleOffreId : UUID) : ResultatDemande
+    + repondre(appelant : Appelant, demandeId : UUID, accepte : boolean, motif : String) : Demande
+    + accorderDerogation(appelant : Appelant, offreId : UUID, etudiantId : String) : OffreEncadree
+    + proposerEntente(appelant : Appelant, demandeId : UUID, sujet : String) : Entente
+    + soumettreEntente(appelant : Appelant, ententeId : UUID) : Entente
+    + deciderEntente(appelant : Appelant, ententeId : UUID, approuve : boolean, motif : String) : Entente
+    + traiterDelais(jour : LocalDate) : int
     + fermerDemandesDe(offreId : UUID) : int
     + indicateur(offreId : UUID) : IndicateurDisponibilite
-  }
-  class IndicateurDisponibilite {
-    - placesRestantes : int
-    - demandesEnAttente : int
-    - delaiHabituelJours : Integer [0..1]
-    - demandesTraiteesBase : int
-    - calculeLe : LocalDateTime
+    + demandesVisiblesPar(appelant : Appelant) : List<Demande>
+    + ententeDe(demandeId : UUID) : Entente
   }
 }
 package "Catalogue de l'offre" {
   class CatalogueService <<service>> {
+    - source : SourceCatalogue
+    - offres : OffreRepository
+    - reperes : RepereRepository
+    - demandes : DemandeService
+    - horloge : Clock
+    --
     + rechercher(filtre : FiltreOffre, profil : ProfilEtudiant) : ResultatRecherche
-    + cours(sigle : String, session : String) : Cours
+    + cours(texte : String, session : String) : Cours
+    + coursDuPlan(sigles : List<String>, session : String) : Map<String, Cours>
     + programme(id : String) : Programme
-    + publierOffre(auteurId : UUID, offre : OffreEncadree) : OffreEncadree
-    + modifierOffre(auteurId : UUID, offre : OffreEncadree) : OffreEncadree
-    + validerOffre(offreId : UUID, approuvee : boolean) : OffreEncadree
-    + retirerOffre(auteurId : UUID, offreId : UUID) : void
-    + soumettreRepere(etudiantId : UUID, cible : String, texte : String) : Repere
-    + modererRepere(repereId : UUID, accepte : boolean) : Repere
-  }
-  class FiltreOffre {
-    - texte : String [0..1]
-    - types : Set<TypeOffre>
-    - domaine : String [0..1]
-    - session : String
-    - admissiblesSeulement : boolean
-  }
-  class ResultatRecherche {
-    - cours : List<Cours>
-    - offres : List<OffreEncadree>
-    - filtresLesPlusRestrictifs : List<String>
-    - donneesDatees : LocalDateTime
+    + offresDe(appelant : Appelant) : List<OffreEncadree>
+    + publierOffre(auteur : Appelant, offre : OffreEncadree) : OffreEncadree
+    + modifierOffre(auteur : Appelant, offreId : UUID, titre : String, domaine : String, credits : double, capacite : int) : OffreEncadree
+    + validerOffre(appelant : Appelant, offreId : UUID, approuvee : boolean) : OffreEncadree
+    + retirerOffre(auteur : Appelant, offreId : UUID) : void
+    + offre(offreId : UUID) : OffreEncadree
+    + soumettreRepere(auteur : Appelant, cible : String, texte : String) : Repere
+    + modererRepere(appelant : Appelant, repereId : UUID, accepte : boolean) : Repere
+    + reperesVisibles(cible : String) : List<Repere>
   }
 }
 package "Service de profil" {
   class ProfilService <<service>> {
-    + lireProfil(etudiantId : UUID) : ProfilEtudiant
-    + importerDossier(etudiantId : UUID, consentement : boolean) : ProfilEtudiant
-    + saisirManuellement(etudiantId : UUID, coursReussis : Set<String>) : ProfilEtudiant
+    - profils : ProfilRepository
+    - dossiers : SourceDossier
+    - catalogue : SourceCatalogue
+    - parametres : ParametresBoussole
+    - horloge : Clock
+    --
+    + lireProfil(appelant : Appelant) : ProfilEtudiant
+    + importerDossier(appelant : Appelant, consentement : boolean, contenu : String) : ProfilEtudiant
+    + saisirManuellement(appelant : Appelant, saisie : Set<String>) : ProfilEtudiant
+  }
+}
+package "Gestionnaire des échéances" {
+  class GestionnaireEcheances <<service>> {
+    - echeances : EcheanceRepository
+    - plans : PlanRepository
+    - demandes : DemandeService
+    - calendrier : CalendrierAdapter
+    - source : SourceCatalogue
+    - notificateur : Notificateur
+    - parametres : ParametresBoussole
+    - horloge : Clock
+    --
+    + executerQuotidien() : void
+    + importerCalendrier() : void
+    + rafraichirOffre() : void
   }
 }
 package "Moteur de règles" {
   class MoteurRegles <<service>> {
     - regles : List<Regle>
     --
-    + verifier(plan : PlanDeSession, profil : ProfilEtudiant, programme : Programme) : List<Verdict>
+    + verifier(contexte : ContexteVerification) : List<Verdict>
     + {static} estBloquant(verdicts : List<Verdict>) : boolean
+  }
+  class ContexteVerification {
+    - operation : Operation
+    - plan : PlanDeSession
+    - profil : ProfilEtudiant
+    - programme : Programme
+    - cours : Map<String, Cours>
+    - planifiesAvant : Set<String>
+    - offreVisee : OffreEncadree
+    - reponsePlanifium : List<Verdict>
+    --
+    + {static} pourOffre(operation : Operation, plan : PlanDeSession, profil : ProfilEtudiant, offre : OffreEncadree) : ContexteVerification
+    + verdictsDelegues(source : SourceCatalogue, codeRegle : String) : List<Verdict>
+    + sectionChoisie(sigle : String) : Section
+    + operation() : Operation
+    + plan() : PlanDeSession
+    + profil() : ProfilEtudiant
+    + programme() : Programme
+    + cours() : Map<String, Cours>
+    + offreVisee() : OffreEncadree
+  }
+  enum Operation {
+    AJOUT_COURS
+    RETRAIT
+    CONFIRMATION
+    INTENTION
+    DEMANDE
+    AJOUT_PROJET
   }
   interface Regle {
     + code() : String
-    + evaluer(plan : PlanDeSession, profil : ProfilEtudiant, programme : Programme) : List<Verdict>
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleAdmissibiliteOffre <<service>> {
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleCapaciteCours <<service>> {
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleCapaciteOffre <<service>> {
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleConflitHoraire <<service>> {
+    - source : SourceCatalogue
+    --
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleEcheance <<service>> {
+    - echeances : EcheanceRepository
+    - horloge : Clock
+    --
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleEligibilite <<service>> {
+    - source : SourceCatalogue
+    --
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class ReglePlafondCredits <<service>> {
+    - plafond : int
+    --
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleRattachementProgramme <<service>> {
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
+  }
+  class RegleTempsPlein <<service>> {
+    - seuil : int
+    - consequence : String
+    --
+    + code() : String
+    + operations() : Set<Operation>
+    + evaluer(contexte : ContexteVerification) : List<Verdict>
   }
   class Verdict {
     - codeRegle : String
     - statut : StatutVerdict
     - message : String
     - aVerifier : List<String>
-    - elementId : UUID [0..1]
+    - cibles : List<String>
     --
+    + {static} de(codeRegle : String, statut : StatutVerdict, message : String, cibles : String...) : Verdict
     + estBloquant() : boolean
+    + concerne(sigle : String) : boolean
+    + avecPrecision(precision : String) : Verdict
   }
   enum StatutVerdict {
     RESPECTEE
@@ -117,145 +313,181 @@ package "Moteur de règles" {
     A_VERIFIER
     NON_VERIFIABLE
   }
-  class RegleEligibilite {
-    - source : SourceCatalogue
-    .. EX-03, EX-13 (déléguée à Planifium) ..
-  }
-  class RegleConflitHoraire {
-    - source : SourceCatalogue
-    .. EX-04 (déléguée à Planifium) ..
-  }
-  class ReglePlafondCredits {
-    - plafond : int = 18
-    .. EX-16 ..
-  }
-  class RegleTempsPlein {
-    - seuil : int = 12
-    - consequence : String
-    .. EX-08 ..
-  }
-  class RegleRattachementProgramme {
-    .. EX-05 : utilise Programme.blocsContenant() ..
-  }
-  class RegleCapaciteOffre {
-    .. EX-07 : OffreEncadree.placesRestantes() ..
-  }
-  class RegleEcheance {
-    - echeances : EcheanceRepository
-    - horloge : Clock
-    .. EX-09 ..
-  }
 }
 package "Adaptateur Planifium" {
   interface SourceCatalogue {
-    + chercherCours(sigles : List<String>, session : String) : List<Cours>
+    + rechercherCours(texte : String, session : String) : List<Cours>
+    + chercherCours(sigles : Collection<String>, session : String) : List<Cours>
     + lireProgramme(id : String) : Programme
-    + verifierPlan(session : String, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
+    + verifierPlan(session : String, sigles : List<String>, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
   }
   class PlanifiumAdapter <<adaptateur>> {
-    - urlBase : String
-    - delaiMaxMs : int
+    - client : ClientPlanifium
     - cache : CacheSources
+    - horloge : Clock
+    - json : ObjectMapper
+    - lecteur : LecteurPlanifium
     --
-    + chercherCours(sigles : List<String>, session : String) : List<Cours>
+    + rechercherCours(texte : String, session : String) : List<Cours>
+    + chercherCours(sigles : Collection<String>, session : String) : List<Cours>
     + lireProgramme(id : String) : Programme
-    + verifierPlan(session : String, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
-    - versVerdict(statut : String, aVerifier : List<String>) : Verdict
-    - verifierSiglesInconnus(demandes : List<String>, recus : List<String>) : List<String>
+    + verifierPlan(session : String, sigles : List<String>, sections : List<String>, reussis : Set<String>, programmeId : String) : List<Verdict>
+    + {static} normaliserSigle(texte : String) : String
+    + {static} estSigleComplet(sigle : String) : boolean
+    + {static} joindre(textes : Collection<String>) : String
+  }
+  class LecteurPlanifium {
+    + cours(n : JsonNode, recupereLe : LocalDateTime, deSecours : boolean) : Cours
+    + exigence(n : JsonNode) : Exigence
+    + programme(n : JsonNode, recupereLe : LocalDateTime) : Programme
+    + verdicts(n : JsonNode) : List<Verdict>
+    + {static} sigleDeSection(sectionId : String) : String
+  }
+  interface ClientPlanifium {
+    + get(chemin : String, parametres : Map<String, String>) : String
+    + post(chemin : String, corpsJson : String) : String
+  }
+  class ClientPlanifiumHttp <<service>> {
+    - client : RestClient
+    - reprendreA : long
+    - panneSimulee : boolean
+    --
+    + get(chemin : String, parametres : Map<String, String>) : String
+    + post(chemin : String, corpsJson : String) : String
+    + simulerPanne(active : boolean) : void
   }
 }
 package "Cache des sources" {
   class CacheSources <<service>> {
-    + enregistrer(cle : String, source : String, json : String) : void
+    - depot : ReponseEnCacheRepository
+    - horloge : Clock
+    --
+    + enregistrer(cle : String, source : String, json : String) : ReponseEnCache
     + relire(cle : String) : Optional<ReponseEnCache>
   }
 }
-package "Adaptateur Synchro" {
+package "Adaptateur Synchro (relevé)" {
   interface SourceDossier {
-    + lireDossier(matricule : String) : ProfilEtudiant
+    + lireDossier(contenu : String) : DossierImporte
   }
-  class SynchroAdapter <<adaptateur>> {
-    - urlBase : String
+  class ReleveFichierAdapter <<adaptateur>> {
+    - json : ObjectMapper
     --
-    + lireDossier(matricule : String) : ProfilEtudiant
+    + lireDossier(contenu : String) : DossierImporte
   }
 }
 package "Adaptateur Calendrier" {
   class CalendrierAdapter <<adaptateur>> {
-    - urlIcal : String
+    - parametres : ParametresBoussole
     --
-    + lireEcheances(session : String) : List<Echeance>
-  }
-}
-package "Gestionnaire des échéances" {
-  class GestionnaireEcheances <<service>> {
-    - horloge : Clock
-    --
-    + executerQuotidien() : void
-    + importerCalendrier() : void
-    + rafraichirOffre(session : String) : void
+    + lireEcheances() : List<Echeance>
   }
 }
 package "Notificateur" {
   class Notificateur <<service>> {
-    + envoyer(destinataire : String, sujet : String, corps : String) : void
+    - depot : NotificationRepository
+    - horloge : Clock
+    --
+    + envoyer(destinataireId : String, sujet : String, corps : String) : void
+    + envoyerUneFois(cle : String, destinataireId : String, sujet : String, corps : String) : boolean
   }
 }
 package "Dépôts" {
   interface PlanRepository {
-    + findByEtudiantIdAndSession(id : UUID, session : String) : Optional<PlanDeSession>
+    + findByEtudiantIdAndSession(etudiantId : String, session : String) : Optional<PlanDeSession>
+    + findByEtudiantId(etudiantId : String) : List<PlanDeSession>
+    + findBySession(session : String) : List<PlanDeSession>
   }
   interface DemandeRepository {
-    + findByEtatAndEcheanceReponseBefore(etat : EtatDemande, d : LocalDate) : List<Demande>
+    + findByEtatIn(etats : Collection<EtatDemande>) : List<Demande>
+    + findByEtudiantIdOrderByEnvoyeeLeDesc(etudiantId : String) : List<Demande>
+    + findByOffreIdIn(offreIds : Collection<UUID>) : List<Demande>
+    + findByOffreIdAndEtatIn(offreId : UUID, etats : Collection<EtatDemande>) : List<Demande>
+    + findTop10ByOffreIdAndEtatInOrderByRepondueLeDesc(offreId : UUID, etats : Collection<EtatDemande>) : List<Demande>
+    + countByOffreIdAndEtatIn(offreId : UUID, etats : Collection<EtatDemande>) : long
+    + existsByEtudiantIdAndOffreIdAndEtatIn(etudiantId : String, offreId : UUID, etats : Collection<EtatDemande>) : boolean
+  }
+  interface EntenteRepository {
+    + findByDemandeId(demandeId : UUID) : Optional<Entente>
+    + findByEtat(etat : EtatEntente) : List<Entente>
+  }
+  interface OffreRepository {
+    + findByEtatOrderByTitre(etat : EtatOffre) : List<OffreEncadree>
+    + findByResponsableId(responsableId : String) : List<OffreEncadree>
+  }
+  interface RepereRepository {
+    + findByCible(cible : String) : List<Repere>
+  }
+  interface ProfilRepository {
   }
   interface EcheanceRepository {
     + findBySession(session : String) : List<Echeance>
+    + findBySessionAndType(session : String, type : TypeEcheance) : Optional<Echeance>
+  }
+  interface ReponseEnCacheRepository {
+  }
+  interface NotificationRepository {
+    + findTop20ByDestinataireIdOrderByCreeeLeDesc(destinataireId : String) : List<Notification>
   }
 }
 ControleurPlan --> PlanificationService
 ControleurDemandes --> DemandeService
-PlanificationService --> MoteurRegles : fait vérifier >
+ControleurOffre --> CatalogueService
+ControleurProfil --> ProfilService
+ControleurContexte --> GestionnaireEcheances
+PlanificationService --> MoteurRegles
 PlanificationService --> CatalogueService
 PlanificationService --> ProfilService
 PlanificationService --> PlanRepository
-DemandeService --> MoteurRegles : admissibilité >
+DemandeService --> MoteurRegles
+DemandeService --> ProfilService
 DemandeService --> DemandeRepository
+DemandeService --> EntenteRepository
+DemandeService --> OffreRepository
+DemandeService --> PlanRepository
 DemandeService --> Notificateur
-DemandeService ..> IndicateurDisponibilite : calcule >
 CatalogueService --> SourceCatalogue
-CatalogueService --> DemandeService : ferme les demandes d'une offre retirée >
-CatalogueService ..> FiltreOffre
-CatalogueService ..> ResultatRecherche : produit >
+CatalogueService --> DemandeService
+CatalogueService --> OffreRepository
+CatalogueService --> RepereRepository
 ProfilService --> SourceDossier
-MoteurRegles "1" o-- "1..*" Regle : applique >
-Regle ..> Verdict : produit >
+ProfilService --> SourceCatalogue
+ProfilService --> ProfilRepository
+GestionnaireEcheances --> DemandeService
+GestionnaireEcheances --> CalendrierAdapter
+GestionnaireEcheances --> SourceCatalogue
+GestionnaireEcheances --> Notificateur
+GestionnaireEcheances --> EcheanceRepository
+MoteurRegles "1" o-- "1..*" Regle
+Regle ..> ContexteVerification
+Regle ..> Verdict
+Regle ..> Operation
 Verdict --> StatutVerdict
-Regle <|.. RegleEligibilite
-Regle <|.. RegleConflitHoraire
-Regle <|.. ReglePlafondCredits
-Regle <|.. RegleTempsPlein
-Regle <|.. RegleRattachementProgramme
+Regle <|.. RegleAdmissibiliteOffre
+Regle <|.. RegleCapaciteCours
 Regle <|.. RegleCapaciteOffre
+Regle <|.. RegleConflitHoraire
 Regle <|.. RegleEcheance
+Regle <|.. RegleEligibilite
+Regle <|.. ReglePlafondCredits
+Regle <|.. RegleRattachementProgramme
+Regle <|.. RegleTempsPlein
 RegleEligibilite --> SourceCatalogue
 RegleConflitHoraire --> SourceCatalogue
 RegleEcheance --> EcheanceRepository
 SourceCatalogue <|.. PlanifiumAdapter
-PlanifiumAdapter --> CacheSources : copie datée >
-SourceDossier <|.. SynchroAdapter
-GestionnaireEcheances --> DemandeService : délais échus >
-GestionnaireEcheances --> CalendrierAdapter
-GestionnaireEcheances --> SourceCatalogue : rafraîchit >
-GestionnaireEcheances --> Notificateur
-GestionnaireEcheances --> EcheanceRepository
-
-
+PlanifiumAdapter --> CacheSources
+PlanifiumAdapter --> ClientPlanifium
+PlanifiumAdapter --> LecteurPlanifium
+ClientPlanifium <|.. ClientPlanifiumHttp
+CacheSources --> ReponseEnCacheRepository
+SourceDossier <|.. ReleveFichierAdapter
+Notificateur --> NotificationRepository
 legend right
-  <back:#DDEFD9> «persistant BD» </back> conservé d'une visite à l'autre, serveur (PostgreSQL)
-  <back:#FFF1C9> «copie datée BD» </back> copie datée d'une réponse Planifium, serveur (PostgreSQL)
-  <back:#E3ECF7> «service» </back> / <back:#F3E1F2> «adaptateur» </back> : non conservés (logique)
+  <back:#DDEFD9> «persistant BD» </back> conservé (PostgreSQL)
+  <back:#FFF1C9> «copie datée BD» </back> copie brute d'une réponse de Planifium (PostgreSQL)
+  <back:#E3ECF7> «service» </back> / <back:#F3E1F2> «adaptateur» </back> logique, non conservée
   Sans couleur : objets de calcul ou de présentation, non conservés
-  Chaque cadre porte le nom du composant B1 qui héberge ses classes.
+  Généré depuis src/main/java. Chaque cadre nomme le composant B1.
 endlegend
-
 @enduml

@@ -1,6 +1,6 @@
 # 5. B3 : Spécifications de tests
 
-Cette section précise comment on vérifiera que Boussole respecte ses 17 exigences. Elle contient les critères d'acceptation (5.1), les jeux de données d'essai (5.2), les 25 cas de test (5.3) et un tableau de couverture (5.4). Les tests ne sont pas automatisés à cette phase. Les noms de statuts (RESPECTEE, AVERTISSEMENT, BLOQUANTE, A_VERIFIER, NON_VERIFIABLE) sont ceux de l'énumération `StatutVerdict` de l'annexe 4.
+Cette section précise comment on vérifiera que Boussole respecte ses 17 exigences. Elle contient les critères d'acceptation (5.1), les jeux de données d'essai (5.2), les 25 cas de test (5.3) et un tableau de couverture (5.4). En phase 3, les tests sont automatisés (section 5.5) et quatre résultats attendus ont été corrigés ; ces corrections sont marquées « corrigé en phase 3 ». Les noms de statuts (RESPECTEE, AVERTISSEMENT, BLOQUANTE, A_VERIFIER, NON_VERIFIABLE) sont ceux de l'énumération `StatutVerdict` de l'annexe 4.
 
 ## 5.1 Critères d'acceptation
 
@@ -26,7 +26,7 @@ Cette section précise comment on vérifiera que Boussole respecte ses 17 exigen
 
 ## 5.2 Jeux de données d'essai
 
-Les jeux reprennent ceux du prototype (`prototype/data/`) afin que les résultats attendus puissent être comparés au comportement observé en phase 1. Les horaires de D3 sont fictifs mais plausibles et seront remplacés par ceux de Planifium pour A26 avant la remise.
+Les jeux reprennent ceux du prototype (`prototype/data/`) afin que les résultats attendus puissent être comparés au comportement observé en phase 1. Le jeu D3 reste fictif pour tester les règles seules. En phase 3, l'adaptateur est testé sur des extraits de vraies réponses de Planifium (`src/test/resources/planifium/`), dont les préalables diffèrent de D3 : voir l'écart E24 du tableau D5.
 
 **D1, profil de l'étudiante (session A26, du 2026-09-08)**
 - Programme : baccalauréat en informatique, 90 crédits.
@@ -71,7 +71,7 @@ Le type est N (nominal), L (limite) ou E (échec). Sauf mention contraire, la pr
 - **Préconditions** : D1. Planifium ne rattache pas les cours réussis aux blocs (R7).
 - **Entrées** : consulter la progression, puis ajouter IFT2015 au plan.
 - **Étapes** : 1. ouvrir la vue de progression ; 2. noter les trois blocs ; 3. ajouter IFT2015 ; 4. rouvrir la vue.
-- **Résultat attendu** : obligatoires 21 crédits sûrs sur 51, options 6 sur 30, au choix 3 sur 9, et un maximum possible plus élevé pour chaque bloc. Après l'ajout de IFT2015, le maximum possible des obligatoires augmente de 3 crédits (cours prévu, non encore réussi) et le minimum sûr reste à 21.
+- **Résultat attendu** (corrigé en phase 3) : obligatoires 21 crédits sûrs sur 51, options 6 sur 30, au choix 3 sur 9. Le maximum possible est égal au minimum sûr tant qu'aucun cours n'est prévu. Après l'ajout de IFT2015, le maximum possible des obligatoires augmente de 3 crédits (cours prévu, non encore réussi) et le minimum sûr reste à 21.
 
 ### T02 · Import du dossier avec consentement · EX-02 · N
 - **Objectif** : vérifier l'import et la provenance.
@@ -169,14 +169,14 @@ Le type est N (nominal), L (limite) ou E (échec). Sauf mention contraire, la pr
 - **Préconditions** : plan contenant IFT2015, mais pas IFT2035. Échéance d'abandon au 2026-11-06.
 - **Entrées** : exécution du gestionnaire aux dates 2026-10-30, 2026-10-30 (deuxième exécution), 2026-11-04.
 - **Étapes** : 1. exécuter le gestionnaire le 30 octobre ; 2. le réexécuter le même jour ; 3. l'exécuter le 4 novembre.
-- **Résultat attendu** : un seul courriel J-7 (la réexécution n'en envoie pas un second), un courriel J-2 le 4 novembre. Chaque courriel nomme IFT2015, jamais IFT2035, et la conséquence de l'abandon (frais, mention au relevé).
+- **Résultat attendu** : une seule notification J-7 (la réexécution n'en envoie pas une seconde), une notification J-2 le 4 novembre. Chaque notification nomme IFT2015, jamais IFT2035, et la conséquence de l'abandon (frais, mention au relevé).
 
 ### T16 · Délai affiché et rappel d'une demande · EX-10 · N
 - **Objectif** : vérifier l'échéance et le rappel J-2.
 - **Préconditions** : D4 avec P2.
 - **Entrées** : demande sur P2 le 2026-09-08, `traiterDelais` exécuté le 2026-09-13.
 - **Étapes** : 1. envoyer la demande ; 2. lire l'échéance ; 3. avancer l'horloge au 13 septembre ; 4. exécuter `traiterDelais`.
-- **Résultat attendu** : échéance de réponse au 2026-09-15 affichée avec le délai habituel de 12 jours de P2, état ENVOYEE. Le 13 septembre, un rappel part et l'état reste ENVOYEE.
+- **Résultat attendu** : (corrigé en phase 3) échéance de réponse au 2026-09-15, état ENVOYEE, et « pas encore de délai habituel » puisque P2 a moins de 3 réponses. Le 13 septembre, un rappel part et l'état reste ENVOYEE.
 
 ### T17 · Expiration sans réponse · EX-10 · E
 - **Objectif** : vérifier l'expiration comme règle interne (R15).
@@ -196,8 +196,8 @@ Le type est N (nominal), L (limite) ou E (échec). Sauf mention contraire, la pr
 - **Objectif** : vérifier la redirection vers une offre équivalente, et sa limite.
 - **Préconditions** : demande sur P2 envoyée le 2026-09-08, sans réponse.
 - **Entrées** : redirection vers P4 le 2026-09-12 ; autre tentative le 2026-09-16 sur une demande expirée.
-- **Étapes** : 1. rediriger vers P4 ; 2. avancer de 2 jours ; 3. tenter une redirection d'une demande déjà expirée.
-- **Résultat attendu** : la demande d'origine est fermée (RETIREE), une nouvelle demande sur P4 est créée avec sa propre échéance, et P4 répond « accepte » après 2 jours. La redirection d'une demande EXPIREE est refusée.
+- **Étapes** : 1. rediriger vers P4 ; 2. tenter une redirection d'une demande déjà expirée.
+- **Résultat attendu** : la demande d'origine est fermée (RETIREE), une nouvelle demande sur P4 est créée avec sa propre échéance (corrigé en phase 3 : la réponse simulée est retirée). La redirection d'une demande EXPIREE est refusée.
 
 ### T20 · Indicateur de disponibilité · EX-11 · N
 - **Objectif** : vérifier le calcul et l'absence de données personnelles.
@@ -232,7 +232,7 @@ Le type est N (nominal), L (limite) ou E (échec). Sauf mention contraire, la pr
 - **Préconditions** : copie en cache de IFT3395 datée de 30 heures, Planifium retourne une erreur de délai. Deuxième scénario : cache vide.
 - **Entrées** : ajout de IFT2105 au plan, avec le plan au plafond moins 3 crédits.
 - **Étapes** : 1. ajouter le cours avec le cache de 30 heures ; 2. vider le cache et refaire l'ajout ; 3. ajouter ensuite un cours qui ferait dépasser le plafond.
-- **Résultat attendu** : étape 1, la copie est utilisée et affichée « données du … », les règles déléguées (préalables, conflits) sont NON_VERIFIABLE (non bloquantes, jamais RESPECTEE). Étape 2, catalogue indisponible signalé, l'ajout est enregistré avec la mention « non vérifiable ». Étape 3, ReglePlafondCredits donne quand même BLOQUANTE puisqu'elle ne dépend pas de Planifium.
+- **Résultat attendu** : étape 1, la copie est utilisée et affichée « données du … », les règles déléguées (préalables, conflits) sont NON_VERIFIABLE (non bloquantes, jamais RESPECTEE). Étape 2, catalogue indisponible signalé, l'ajout est enregistré avec la mention « non vérifiable » et 3 crédits supposés (précisé en phase 3). Étape 3, ReglePlafondCredits donne quand même BLOQUANTE puisqu'elle ne dépend pas de Planifium.
 
 ### T25 · Repères partagés et modération · EX-15 · N
 - **Objectif** : vérifier la modération, l'anonymat et l'expiration.
@@ -265,24 +265,76 @@ Le type est N (nominal), L (limite) ou E (échec). Sauf mention contraire, la pr
 
 Les 17 exigences sont couvertes. Les cas se répartissent en 12 nominaux, 6 limites (T05, T11, T13, T14, T15, T23) et 7 échecs (T03, T06, T09, T10, T17, T22, T24).
 
+### Cas ajoutés en phase 3
+
+| Cas | Type | Vérifie | Résultat attendu |
+| --- | --- | --- | --- |
+| T26 | N | Retirer un cours avant la date limite (EX-09) | Le cours disparaît, le total est recalculé et la confirmation du plan est annulée. |
+| T27 | L | Retirer un cours après la date sans frais (EX-09) | Sans accord, rien ne change et la conséquence est affichée. Avec accord, le retrait est fait. Après la limite d'abandon, il est refusé. |
+| T28 | E | Modifier le plan d'une autre personne | Refus (HTTP 403), plan inchangé. |
+| T29 | E | Importer le relevé d'une autre personne (EX-02) | Refus, profil inchangé. |
+| T30 | E | Répondre à une demande ou modifier une offre sans en être responsable | Refus (HTTP 403), aucun changement. |
+| T31 | L | Approuver un projet quand le plan a déjà 18 crédits (EX-16) | Approbation refusée, le message nomme le plafond. |
+| T32 | N, E | Transitions d'une offre (CU08) | Une offre externe attend le conseil ; une offre retirée ne peut pas être republiée. |
+
+## 5.5 Automatisation (phase 3)
+
+Commande : `docker compose run --rm --build tests`. Chaque test suit le style Arrange-Act-Assert. Aucun ne dépend de l'heure réelle, de la base de données ou de Planifium.
+
+| Cas | Tests automatisés |
+| --- | --- |
+| T01 | `PlanificationServiceTest` : progressionParBloc |
+| T02 | `ProfilServiceTest` : importReussi<br>`ReleveFichierAdapterTest` : coursNonReussis |
+| T03 | `ProfilServiceTest` : consentementRefuse, releveIllisible, saisieManuelle<br>`ReglesTest` : eligibiliteSurDossierNonVerifie<br>`ReleveFichierAdapterTest` : pasDuJson, coursInvalide |
+| T04 | `PlanificationServiceTest` : prealableManquant<br>`PlanifiumAdapterTest` : prealableManquant |
+| T05 | `PlanificationServiceTest` : prealableInconnu<br>`PlanifiumAdapterTest` : prealableInconnu |
+| T06 | `PlanificationServiceTest` : sectionEnConflit, autreSectionAcceptee<br>`PlanifiumAdapterTest` : conflit<br>`ReglesTest` : conflitProposeUneAutreSection |
+| T07 | `PlanificationServiceTest` : horsProgrammeSansEffet<br>`ReglesTest` : horsProgramme |
+| T08 | `PlanificationServiceTest` : activitesSansCredit |
+| T09 | `ReglesTest` : coursComplet |
+| T10 | `DemandeServiceTest` : offrePleine, derogation<br>`ReglesTest` : offrePleine |
+| T11 | `PlanificationServiceTest` : confirmationSansAccord, confirmationAvecAccord, confirmationTempsPlein<br>`ReglesTest` : sousLeTempsPlein, tempsPleinAtteint |
+| T12 | `CatalogueServiceTest` : filtresCombines, filtreParType, aucunResultat |
+| T13 | `PlanificationServiceTest` : ajoutAuDelaDuPlafond<br>`ReglesTest` : plafondAtteint, plafondDepasse |
+| T14 | `ReglesTest` : ajoutLeDernierJour, ajoutTropTard |
+| T15 | `GestionnaireEcheancesTest` : rappelJ7Unique, rappelJ2, aucunRappelJ6 |
+| T16 | `DemandeServiceTest` : envoi, rappelUnique |
+| T17 | `DemandeServiceTest` : expiration<br>`DemandeTest` : pasEncoreExpiree, expireeEstFinale |
+| T18 | `DemandeTest` : premiereRelance, secondeRelance |
+| T19 | `DemandeServiceTest` : redirection, redirectionTropTard |
+| T20 | `DemandeServiceTest` : indicateur, indicateurSansHistorique |
+| T21 | `DemandeServiceTest` : processusComplet, ententeSansAcceptation |
+| T22 | `DemandeServiceTest` : nonAdmissible, refusDuConseil<br>`DemandeTest` : refusSansMotif<br>`ReglesTest` : creditsInsuffisants |
+| T23 | `PlanificationServiceTest` : intentionSessionSuivante, intentionMemeSession<br>`PlanifiumAdapterTest` : prealableMemeSession |
+| T24 | `CatalogueServiceTest` : rechercheSansPlanifium<br>`PlanificationServiceTest` : ajoutSansPlanifium, plafondSansPlanifium<br>`PlanifiumAdapterTest` : copieDeSecours, panneSansCopie, verificationEnPanne<br>`ReglesTest` : rattachementNonVerifiable |
+| T25 | `CatalogueServiceTest` : moderationDUnRepere, expirationDUnRepere, repereRefuse |
+| T26 | `PlanificationServiceTest` : retraitSansFrais |
+| T27 | `PlanificationServiceTest` : retraitAvecFraisSansAccord, retraitAvecFraisAccepte<br>`ReglesTest` : retraitAvecFrais, retraitTropTard |
+| T28 | `PlanificationServiceTest` : planDUneAutrePersonne |
+| T29 | `ProfilServiceTest` : releveDUneAutrePersonne |
+| T30 | `CatalogueServiceTest` : modificationSansDroit<br>`DemandeServiceTest` : reponseSansDroit |
+| T31 | `DemandeServiceTest` : approbationAuDelaDuPlafond |
+| T32 | `CatalogueServiceTest` : transitionInterdite, offreExterne |
+| Autres | `CatalogueServiceTest` : rechercheDeCours, sigleInconnu<br>`PlanificationServiceTest` : ajoutAccepte, doublon<br>`PlanifiumAdapterTest` : traductionDUnCours, copieFraiche, traductionDuProgramme<br>`ReglesTest` : unSeulAppelAPlanifium |
+
 ## Colonne « Tests (B3) » de la matrice de traçabilité (§7)
 
 | Exigence | Tests |
 | --- | --- |
 | EX-01 | T01 |
-| EX-02 | T02, T03 |
+| EX-02 | T02, T03, T29 |
 | EX-03 | T04, T05, T24 |
 | EX-04 | T06, T24 |
 | EX-05 | T07 |
 | EX-06 | T08 |
 | EX-07 | T09, T10 |
 | EX-08 | T11 |
-| EX-09 | T14, T15 |
+| EX-09 | T14, T15, T26, T27 |
 | EX-10 | T16, T17, T18, T19 |
 | EX-11 | T20 |
 | EX-12 | T21, T22 |
 | EX-13 | T23 |
 | EX-14 | T12 |
 | EX-15 | T25 |
-| EX-16 | T13 |
+| EX-16 | T13, T31 |
 | EX-17 | T09, T24 |

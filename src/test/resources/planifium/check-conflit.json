@@ -1,0 +1,69 @@
+{
+  "semester": "H27",
+  "credits": 6.0,
+  "courses": [
+    {
+      "id": "IFT2015",
+      "name": "Structures de données",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "yes",
+        "missing_courses": [],
+        "unmet": [],
+        "to_verify": [],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    },
+    {
+      "id": "IFT1800",
+      "name": "Initiation à l'informatique",
+      "credits": 3.0,
+      "offered": {
+        "term": true,
+        "schedule": true
+      },
+      "eligibility": {
+        "status": "yes",
+        "missing_courses": [],
+        "unmet": [],
+        "to_verify": [],
+        "via_equivalent": [],
+        "concomitants": null
+      }
+    }
+  ],
+  "selected": [
+    "H27IFT2015A",
+    "H27IFT1800A"
+  ],
+  "conflicts": [
+    {
+      "kind": "meeting",
+      "a": "H27IFT2015A",
+      "b": "H27IFT1800A",
+      "day": "Ma",
+      "a_time": "13:30-15:29",
+      "b_time": "14:30-16:29",
+      "dates": [
+        [
+          "2027-01-11",
+          "2027-02-12"
+        ],
+        [
+          "2027-03-08",
+          "2027-04-16"
+        ]
+      ]
+    }
+  ],
+  "warnings": [],
+  "unselected": [],
+  "missing_choices": [],
+  "unscheduled": [],
+  "issues": []
+}
