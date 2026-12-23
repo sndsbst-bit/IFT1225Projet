@@ -48,7 +48,8 @@ public final class Vues {
                     : programme.blocsContenant(c.sigle(), profil.getParcours());
             return new CoursVue(c.sigle(), c.titre(), c.credits(), c.description(),
                     c.exigence() == null ? null : c.exigence().enTexte(),
-                    c.exigence() == null ? List.of() : c.exigence().textesAVerifier(),
+                    c.exigence() == null ? List.of() : c.exigence().textesAVerifier().stream()
+                            .filter(t -> !t.equals(c.exigence().enTexte())).toList(),
                     blocs.isEmpty() ? null : blocs.getFirst().nom(),
                     profil != null && profil.aReussi(c.sigle()),
                     c.sectionsPour(session).stream().map(SectionVue::de).toList(), c.recupereLe(), c.copieDeSecours());

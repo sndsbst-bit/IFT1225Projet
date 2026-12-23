@@ -60,3 +60,10 @@ Chaque ligne donne ce que la conception de la phase 2 prévoyait, ce que le code
 | E32 | T19 : P4 répond après 2 jours | Retiré du test ; une personne répond | La réponse simulée n'existait que dans le prototype. | Conception (B3) |
 | E33 | T24 : ajout sans catalogue, crédits non précisés | 3 crédits supposés, mention « non vérifiable » | Le plafond doit s'appliquer même quand les crédits sont inconnus. | Conception (B3) |
 | E34 | 25 cas de test | 7 cas ajoutés : T26 à T32 | Retrait, droits, relevé d'une autre personne, plafond à l'approbation, transitions d'une offre. | Conception (B3) |
+
+## Après la première implémentation
+
+| # | La conception prévoyait | Le code fait | Raison | Corrigé |
+| --- | --- | --- | --- | --- |
+| E35 | Préalables lus dans requirements de Planifium | Si requirements est nul, le texte brut requirement_text est affiché | L'API a cessé de fournir l'analyse structurée : le détail affichait « aucun ». | Code |
+| E36 | Une copie de moins de 24 h est fraîche | Une copie datée du futur est aussi redemandée | Après « Tout réinitialiser », l'horloge recule et la copie n'était plus rafraîchie. | Code |

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
@@ -190,5 +191,31 @@ class PlanifiumAdapterTest {
         assertThat(programme.compteDansProgramme("IFT4055", "générale")).isFalse();
         assertThat(programme.pourraitCompterAuChoix("PSY1000", "générale")).isTrue();
         assertThat(programme.pourraitCompterAuChoix("IFT1800", "générale")).isFalse();
+    }
+
+    @Test
+    @DisplayName("E35 : sans analyse structurée, les préalables viennent du texte de Planifium")
+    void prealablesDepuisLeTexte() {
+        // Arrange
+        when(client.get(any(), any())).thenReturn("""
+                [{"id": "IFT2015", "name": "Structures de données", "credits": 3.0, "requirements": null,
+                  "requirement_text": "prerequisite_courses :  IFT1025 et IFT1065",
+                  "prerequisite_courses": ["IFT1025", "IFT1065"]}]""");
+        // Act
+        Cours cours = adaptateur.chercherCours(List.of("IFT2015"), "H27").getFirst();
+        // Assert
+        assertThat(cours.exigence().enTexte()).isEqualTo("IFT1025 et IFT1065");
+    }
+
+    @Test
+    @DisplayName("E36 (limite) : une copie datée du futur est redemandée à Planifium")
+    void copieDuFutur() {
+        // Arrange
+        copieAgeeDe(-48);
+        when(client.get(any(), any())).thenReturn(fichier("cours-IFT2255-H27.json"));
+        // Act
+        adaptateur.chercherCours(List.of("IFT2255"), "H27");
+        // Assert
+        verify(client).get(eq("/courses"), any());
     }
 }

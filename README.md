@@ -20,7 +20,7 @@ Ouvrez ensuite **http://localhost:8080**. Le premier démarrage télécharge les
 docker compose run --rm --build tests
 ```
 
-90 tests unitaires, sans base de données ni accès à Planifium.
+92 tests unitaires, sans base de données ni accès à Planifium.
 
 ## 3. Variables d'environnement
 

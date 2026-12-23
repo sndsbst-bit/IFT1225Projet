@@ -162,7 +162,9 @@ public class PlanifiumAdapter implements SourceCatalogue {
     }
 
     private boolean estFraiche(ReponseEnCache copie) {
-        return copie.age(LocalDateTime.now(horloge)).compareTo(FRAICHEUR) < 0;
+        Duration age = copie.age(LocalDateTime.now(horloge));
+        // Une copie datée du futur (horloge de démonstration remise à zéro) est à refaire.
+        return !age.isNegative() && age.compareTo(FRAICHEUR) < 0;
     }
 
     private JsonNode analyser(String texte) {

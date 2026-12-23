@@ -47,8 +47,23 @@ class LecteurPlanifium {
         }
         return new Cours(n.path("id").asText(), n.path("name").asText(), n.path("credits").asDouble(),
                 n.path("description").asText(""), saisons(n.path("available_terms")),
-                exigence(exigences.path("prerequisites")), StatutAnalyse.depuis(exigences.path("status").asText()),
+                prealables(n), StatutAnalyse.depuis(exigences.path("status").asText()),
                 sections, recupereLe, deSecours);
+    }
+
+    /** Sans analyse structurée (requirements nul), on affiche le texte brut de Planifium. */
+    private Exigence prealables(JsonNode n) {
+        if (n.path("requirements").isObject()) {
+            return exigence(n.path("requirements").path("prerequisites"));
+        }
+        for (String ligne : n.path("requirement_text").asText("").split("\\n")) {
+            if (ligne.startsWith("prerequisite_courses")) {
+                return new ExigenceManuelle(ligne.substring(ligne.indexOf(':') + 1).trim());
+            }
+        }
+        List<String> sigles = new ArrayList<>();
+        n.path("prerequisite_courses").forEach(s -> sigles.add(s.asText()));
+        return sigles.isEmpty() ? null : new ExigenceManuelle(String.join(", ", sigles));
     }
 
     private Section section(JsonNode s, String session, LocalDate majLe) {
